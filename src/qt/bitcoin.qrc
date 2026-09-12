@@ -84,4 +84,7 @@
     </qresource>
     <qresource prefix="/fonts">
     </qresource>
+    <qresource prefix="/flux">
+        <file alias="theme">res/flux.qss</file>
+    </qresource>
 </RCC>

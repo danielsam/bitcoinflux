@@ -1,0 +1,37 @@
+# Copyright (c) 2025-2026 The Bitcoin Flux developers
+# Distributed under the MIT software license, see the accompanying
+# file COPYING or http://www.opensource.org/licenses/mit-license.php.
+
+name: GUI artifacts
+on:
+  push:
+    branches: [main]
+    tags: ['v*-qt']
+  workflow_dispatch:
+
+jobs:
+  ubuntu-gui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake pkgconf python3 \
+            libevent-dev libboost-dev libsqlite3-dev libzmq3-dev \
+            qtbase5-dev qttools5-dev qttools5-dev-tools libqrencode-dev \
+            librsvg2-bin imagemagick
+      - name: Configure
+        run: cmake -B build -DBUILD_GUI=ON -DWITH_ZMQ=ON -DBUILD_TESTS=OFF -DBUILD_BENCH=OFF
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitcoin-flux-qt-ubuntu
+          path: |
+            build/bin/bitcoin-qt
+            build/bin/bitcoind
+            build/bin/bitcoin-cli

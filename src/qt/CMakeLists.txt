@@ -150,13 +150,13 @@ add_custom_command(
 )
 add_custom_target(generate_ico DEPENDS "${bitcoin_ico}" "${testnet_ico}")
 
-set(logo_svg "res/src/bitcoinknots-logo.svg")
-set(png "${ICON_PATH}/bitcoinknots-logo.png")
+set(logo_svg "res/src/bitcoin.svg")
+set(png "${ICON_PATH}/bitcoinflux-logo.png")
 set(size 960)
 add_custom_command(
   OUTPUT ${png}
   COMMAND "${RSVG_CONVERT}" -f png -d ${size} -p ${size} --output "${png}" "${CMAKE_CURRENT_SOURCE_DIR}/${logo_svg}"
-  DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${logo_svg}"
+  DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${logo_svg}" "${CMAKE_CURRENT_SOURCE_DIR}/res/src/bitcoinknots-logo.svg"
   COMMENT "Generating ${png} from ${logo_svg}"
   VERBATIM
 )
@@ -233,6 +233,16 @@ add_library(bitcoinqt STATIC EXCLUDE_FROM_ALL
   optionsmodel.h
   pairingpage.cpp
   pairingpage.h
+  fluxstyle.cpp
+  fluxstyle.h
+  fluxrpc.cpp
+  fluxrpc.h
+  fluxmetrics.cpp
+  fluxmetrics.h
+  fluxcrypto.cpp
+  fluxcrypto.h
+  fluxpages.cpp
+  fluxpages.h
   peertablemodel.cpp
   peertablemodel.h
   peertablesortproxy.cpp
@@ -275,6 +285,9 @@ set_property(SOURCE macnotificationhandler.mm
   # Ignore warnings "'NSUserNotificationCenter' is deprecated: first deprecated in macOS 11.0".
   APPEND PROPERTY COMPILE_OPTIONS -Wno-deprecated-declarations
 )
+add_custom_target(generate_flux_logo DEPENDS "${ICON_PATH}/bitcoinflux-logo.png")
+add_dependencies(bitcoinqt generate_flux_logo)
+
 target_link_libraries(bitcoinqt
   PUBLIC
     "Qt${WITH_QT_VERSION}::Widgets"
@@ -422,6 +435,18 @@ target_link_libraries(bitcoin-qt
 
 import_plugins(bitcoin-qt)
 install_binary_component(bitcoin-qt HAS_MANPAGE)
+if(UNIX AND NOT APPLE)
+  include(GNUInstallDirs)
+  install(FILES ${PROJECT_SOURCE_DIR}/share/applications/bitcoin-qt.desktop
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
+    COMPONENT bitcoin-qt
+  )
+  install(FILES ${CMAKE_CURRENT_BINARY_DIR}/res/rendered_icons/bitcoin256.png
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps
+    RENAME bitcoin-qt.png
+    COMPONENT bitcoin-qt
+  )
+endif()
 if(WIN32)
   set_target_properties(bitcoin-qt PROPERTIES WIN32_EXECUTABLE TRUE)
 endif()

@@ -9,6 +9,7 @@
 #include <qt/bitcoinunits.h>
 #include <qt/blockview.h>
 #include <qt/clientmodel.h>
+#include <qt/fluxmetrics.h>
 #include <qt/createwalletdialog.h>
 #include <qt/guiconstants.h>
 #include <qt/guiutil.h>
@@ -300,6 +301,23 @@ void BitcoinGUI::createActions()
     m_action_pairing->setShortcut(QKeySequence(QStringLiteral("Alt+5")));
     tabGroup->addAction(m_action_pairing);
 
+    auto makeFluxAction = [&](QAction*& dest, const QString& icon, const QString& text, const QString& tip) {
+        dest = new QAction(platformStyle->SingleColorIcon(icon), text, this);
+        dest->setStatusTip(tip);
+        dest->setToolTip(tip);
+        dest->setCheckable(true);
+        tabGroup->addAction(dest);
+    };
+    makeFluxAction(m_flux_dashboard_action, QStringLiteral(":/icons/overview"), tr("&Dashboard"), tr("Flux node dashboard"));
+    makeFluxAction(m_flux_analytics_action, QStringLiteral(":/icons/eye"), tr("&Analytics"), tr("Local node metrics"));
+    makeFluxAction(m_flux_policy_action, QStringLiteral(":/icons/lock_closed"), tr("Polic&y"), tr("Live mempool policy"));
+    makeFluxAction(m_flux_mempool_action, QStringLiteral(":/icons/history"), tr("&Mempool"), tr("Classify the mempool"));
+    makeFluxAction(m_flux_decode_action, QStringLiteral(":/icons/edit"), tr("Dec&ode"), tr("Decode a raw transaction or script"));
+    makeFluxAction(m_flux_publish_action, QStringLiteral(":/icons/send"), tr("Publi&sh"), tr("Test and broadcast a raw transaction"));
+    makeFluxAction(m_flux_paper_action, QStringLiteral(":/icons/receiving_addresses"), tr("&Paper wallet"), tr("Generate or recover a key offline"));
+    makeFluxAction(m_flux_embed_action, QStringLiteral(":/icons/add"), tr("Emb&ed"), tr("Embed data with a local key"));
+    makeFluxAction(m_flux_sweep_action, QStringLiteral(":/icons/tx_output"), tr("Swee&p"), tr("Sweep a key to an address without importing it"));
+
 #ifdef ENABLE_WALLET
     // These showNormalIfMinimized are needed because Send Coins and Receive Coins
     // can be triggered from the tray menu, and need to show the GUI to be useful.
@@ -313,6 +331,19 @@ void BitcoinGUI::createActions()
     connect(historyAction, &QAction::triggered, this, &BitcoinGUI::gotoHistoryPage);
     connect(m_action_pairing, &QAction::triggered, this, [this]{ showNormalIfMinimized(); });
     connect(m_action_pairing, &QAction::triggered, this, &BitcoinGUI::gotoPairingPage);
+    const auto bindFlux = [this](QAction* action, void (BitcoinGUI::*slot)()) {
+        connect(action, &QAction::triggered, this, [this]{ showNormalIfMinimized(); });
+        connect(action, &QAction::triggered, this, slot);
+    };
+    bindFlux(m_flux_dashboard_action, &BitcoinGUI::gotoFluxDashboardPage);
+    bindFlux(m_flux_analytics_action, &BitcoinGUI::gotoFluxAnalyticsPage);
+    bindFlux(m_flux_policy_action, &BitcoinGUI::gotoFluxPolicyPage);
+    bindFlux(m_flux_mempool_action, &BitcoinGUI::gotoFluxMempoolPage);
+    bindFlux(m_flux_decode_action, &BitcoinGUI::gotoFluxDecodePage);
+    bindFlux(m_flux_publish_action, &BitcoinGUI::gotoFluxPublishPage);
+    bindFlux(m_flux_paper_action, &BitcoinGUI::gotoFluxPaperWalletPage);
+    bindFlux(m_flux_embed_action, &BitcoinGUI::gotoFluxEmbedPage);
+    bindFlux(m_flux_sweep_action, &BitcoinGUI::gotoFluxSweepPage);
 #endif // ENABLE_WALLET
 
     quitAction = new QAction(tr("E&xit"), this);
@@ -573,6 +604,21 @@ void BitcoinGUI::createMenuBar()
     }
     settings->addAction(optionsAction);
 
+    if (walletFrame) {
+        QMenu* flux_menu = appMenuBar->addMenu(tr("F&lux"));
+        flux_menu->addAction(m_flux_dashboard_action);
+        flux_menu->addAction(m_flux_analytics_action);
+        flux_menu->addAction(m_flux_policy_action);
+        flux_menu->addAction(m_flux_mempool_action);
+        flux_menu->addSeparator();
+        flux_menu->addAction(m_flux_decode_action);
+        flux_menu->addAction(m_flux_publish_action);
+        flux_menu->addSeparator();
+        flux_menu->addAction(m_flux_paper_action);
+        flux_menu->addAction(m_flux_embed_action);
+        flux_menu->addAction(m_flux_sweep_action);
+    }
+
     QMenu* window_menu = appMenuBar->addMenu(tr("&Window"));
 
     QAction* minimize_action = window_menu->addAction(tr("&Minimize"));
@@ -657,6 +703,19 @@ void BitcoinGUI::createToolBars()
         toolbar->addAction(m_action_pairing);
         overviewAction->setChecked(true);
 
+        QToolBar* fluxbar = addToolBar(tr("Flux"));
+        fluxbar->setMovable(false);
+        fluxbar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        fluxbar->addAction(m_flux_dashboard_action);
+        fluxbar->addAction(m_flux_analytics_action);
+        fluxbar->addAction(m_flux_policy_action);
+        fluxbar->addAction(m_flux_mempool_action);
+        fluxbar->addAction(m_flux_decode_action);
+        fluxbar->addAction(m_flux_publish_action);
+        fluxbar->addAction(m_flux_paper_action);
+        fluxbar->addAction(m_flux_embed_action);
+        fluxbar->addAction(m_flux_sweep_action);
+
 #ifdef ENABLE_WALLET
         QWidget *spacer = new QWidget();
         spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
@@ -722,6 +781,7 @@ void BitcoinGUI::setClientModel(ClientModel *_clientModel, interfaces::BlockAndH
             walletFrame->setClientModel(_clientModel);
         }
 #endif // ENABLE_WALLET
+        FluxMetrics::instance().bind(_clientModel);
         unitDisplayControl->setOptionsModel(_clientModel->getOptionsModel());
 
         OptionsModel* optionsModel = _clientModel->getOptionsModel();
@@ -752,6 +812,7 @@ void BitcoinGUI::setClientModel(ClientModel *_clientModel, interfaces::BlockAndH
             walletFrame->setClientModel(nullptr);
         }
 #endif // ENABLE_WALLET
+        FluxMetrics::instance().bind(nullptr);
         unitDisplayControl->setOptionsModel(nullptr);
         // Disable top bar menu actions
         appMenuBar->clear();
@@ -1066,6 +1127,52 @@ void BitcoinGUI::gotoPairingPage()
 {
     m_action_pairing->setChecked(true);
     if (walletFrame) walletFrame->gotoPairingPage();
+}
+
+void BitcoinGUI::gotoFluxDashboardPage()
+{
+    m_flux_dashboard_action->setChecked(true);
+    if (walletFrame) walletFrame->gotoFluxDashboardPage();
+}
+void BitcoinGUI::gotoFluxAnalyticsPage()
+{
+    m_flux_analytics_action->setChecked(true);
+    if (walletFrame) walletFrame->gotoFluxAnalyticsPage();
+}
+void BitcoinGUI::gotoFluxPolicyPage()
+{
+    m_flux_policy_action->setChecked(true);
+    if (walletFrame) walletFrame->gotoFluxPolicyPage();
+}
+void BitcoinGUI::gotoFluxMempoolPage()
+{
+    m_flux_mempool_action->setChecked(true);
+    if (walletFrame) walletFrame->gotoFluxMempoolPage();
+}
+void BitcoinGUI::gotoFluxDecodePage()
+{
+    m_flux_decode_action->setChecked(true);
+    if (walletFrame) walletFrame->gotoFluxDecodePage();
+}
+void BitcoinGUI::gotoFluxPublishPage()
+{
+    m_flux_publish_action->setChecked(true);
+    if (walletFrame) walletFrame->gotoFluxPublishPage();
+}
+void BitcoinGUI::gotoFluxPaperWalletPage()
+{
+    m_flux_paper_action->setChecked(true);
+    if (walletFrame) walletFrame->gotoFluxPaperWalletPage();
+}
+void BitcoinGUI::gotoFluxEmbedPage()
+{
+    m_flux_embed_action->setChecked(true);
+    if (walletFrame) walletFrame->gotoFluxEmbedPage();
+}
+void BitcoinGUI::gotoFluxSweepPage()
+{
+    m_flux_sweep_action->setChecked(true);
+    if (walletFrame) walletFrame->gotoFluxSweepPage();
 }
 
 void BitcoinGUI::gotoHistoryPage()
@@ -1406,6 +1513,17 @@ void BitcoinGUI::changeEvent(QEvent *e)
         receiveCoinsAction->setIcon(platformStyle->SingleColorIcon(QStringLiteral(":/icons/receiving_addresses")));
         historyAction->setIcon(platformStyle->SingleColorIcon(QStringLiteral(":/icons/history")));
         m_action_pairing->setIcon(platformStyle->SingleColorIcon(QStringLiteral(":/icons/connect_1")));
+        if (m_flux_dashboard_action) {
+            m_flux_dashboard_action->setIcon(platformStyle->SingleColorIcon(QStringLiteral(":/icons/overview")));
+            m_flux_analytics_action->setIcon(platformStyle->SingleColorIcon(QStringLiteral(":/icons/eye")));
+            m_flux_policy_action->setIcon(platformStyle->SingleColorIcon(QStringLiteral(":/icons/lock_closed")));
+            m_flux_mempool_action->setIcon(platformStyle->SingleColorIcon(QStringLiteral(":/icons/history")));
+            m_flux_decode_action->setIcon(platformStyle->SingleColorIcon(QStringLiteral(":/icons/edit")));
+            m_flux_publish_action->setIcon(platformStyle->SingleColorIcon(QStringLiteral(":/icons/send")));
+            m_flux_paper_action->setIcon(platformStyle->SingleColorIcon(QStringLiteral(":/icons/receiving_addresses")));
+            m_flux_embed_action->setIcon(platformStyle->SingleColorIcon(QStringLiteral(":/icons/add")));
+            m_flux_sweep_action->setIcon(platformStyle->SingleColorIcon(QStringLiteral(":/icons/tx_output")));
+        }
     }
 
     QMainWindow::changeEvent(e);

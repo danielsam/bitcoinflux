@@ -21,6 +21,7 @@
 #include <noui.h>
 #include <qt/bitcoingui.h>
 #include <qt/clientmodel.h>
+#include <qt/fluxstyle.h>
 #include <qt/guiconstants.h>
 #include <qt/guiutil.h>
 #include <qt/initexecutor.h>
@@ -575,6 +576,7 @@ int GuiMain(int argc, char* argv[])
 
     // Now that the QApplication is setup and we have parsed our parameters, we can set the platform style
     app.setupPlatformStyle();
+    ApplyFluxStyle(app);
 
     /// 3. Application identification
     // must be set before OptionsModel is initialized or translations are loaded,

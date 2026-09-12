@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Bitcoin Flux
+Comment=Bitcoin Flux full node and wallet
+Comment[en]=Bitcoin Flux full node and wallet
+Exec=bitcoin-qt %u
+Terminal=false
+Type=Application
+Icon=bitcoin-qt
+Categories=Office;Finance;P2P;Network;Qt;
+MimeType=x-scheme-handler/bitcoin;
+StartupWMClass=Bitcoin-Flux-Qt

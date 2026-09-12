@@ -2,6 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
+#include <qt/fluxpages.h>
 #include <qt/pairingpage.h>
 #include <qt/walletframe.h>
 
@@ -68,6 +69,25 @@ WalletFrame::WalletFrame(const PlatformStyle* _platformStyle, QWidget* parent)
 
     m_page_pairing = new PairingPage(this);
     m_global_stack->addWidget(m_page_pairing);
+
+    m_page_flux_dashboard = new FluxDashboardPage(this);
+    m_page_flux_analytics = new FluxAnalyticsPage(this);
+    m_page_flux_policy = new FluxPolicyPage(this);
+    m_page_flux_mempool = new FluxMempoolPage(this);
+    m_page_flux_decode = new FluxDecodePage(this);
+    m_page_flux_publish = new FluxPublishPage(this);
+    m_page_flux_paper = new FluxPaperWalletPage(this);
+    m_page_flux_embed = new FluxEmbedPage(this);
+    m_page_flux_sweep = new FluxSweepPage(this);
+    m_global_stack->addWidget(m_page_flux_dashboard);
+    m_global_stack->addWidget(m_page_flux_analytics);
+    m_global_stack->addWidget(m_page_flux_policy);
+    m_global_stack->addWidget(m_page_flux_mempool);
+    m_global_stack->addWidget(m_page_flux_decode);
+    m_global_stack->addWidget(m_page_flux_publish);
+    m_global_stack->addWidget(m_page_flux_paper);
+    m_global_stack->addWidget(m_page_flux_embed);
+    m_global_stack->addWidget(m_page_flux_sweep);
 }
 
 WalletFrame::~WalletFrame() = default;
@@ -77,6 +97,15 @@ void WalletFrame::setClientModel(ClientModel *_clientModel)
     this->clientModel = _clientModel;
 
     m_page_pairing->setClientModel(_clientModel);
+    m_page_flux_dashboard->setClientModel(_clientModel);
+    m_page_flux_analytics->setClientModel(_clientModel);
+    m_page_flux_policy->setClientModel(_clientModel);
+    m_page_flux_mempool->setClientModel(_clientModel);
+    m_page_flux_decode->setClientModel(_clientModel);
+    m_page_flux_publish->setClientModel(_clientModel);
+    m_page_flux_paper->setClientModel(_clientModel);
+    m_page_flux_embed->setClientModel(_clientModel);
+    m_page_flux_sweep->setClientModel(_clientModel);
 
     for (auto i = mapWalletViews.constBegin(); i != mapWalletViews.constEnd(); ++i) {
         i.value()->setClientModel(_clientModel);
@@ -182,6 +211,16 @@ void WalletFrame::gotoPairingPage()
 {
     m_global_stack->setCurrentWidget(m_page_pairing);
 }
+
+void WalletFrame::gotoFluxDashboardPage() { m_global_stack->setCurrentWidget(m_page_flux_dashboard); }
+void WalletFrame::gotoFluxAnalyticsPage() { m_global_stack->setCurrentWidget(m_page_flux_analytics); }
+void WalletFrame::gotoFluxPolicyPage() { m_global_stack->setCurrentWidget(m_page_flux_policy); }
+void WalletFrame::gotoFluxMempoolPage() { m_global_stack->setCurrentWidget(m_page_flux_mempool); }
+void WalletFrame::gotoFluxDecodePage() { m_global_stack->setCurrentWidget(m_page_flux_decode); }
+void WalletFrame::gotoFluxPublishPage() { m_global_stack->setCurrentWidget(m_page_flux_publish); }
+void WalletFrame::gotoFluxPaperWalletPage() { m_global_stack->setCurrentWidget(m_page_flux_paper); }
+void WalletFrame::gotoFluxEmbedPage() { m_global_stack->setCurrentWidget(m_page_flux_embed); }
+void WalletFrame::gotoFluxSweepPage() { m_global_stack->setCurrentWidget(m_page_flux_sweep); }
 
 void WalletFrame::gotoHistoryPage()
 {

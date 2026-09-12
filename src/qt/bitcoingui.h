@@ -138,6 +138,15 @@ private:
     QToolBar* appToolBar = nullptr;
     QAction* overviewAction = nullptr;
     QAction* m_action_pairing = nullptr;
+    QAction* m_flux_dashboard_action{nullptr};
+    QAction* m_flux_analytics_action{nullptr};
+    QAction* m_flux_policy_action{nullptr};
+    QAction* m_flux_mempool_action{nullptr};
+    QAction* m_flux_decode_action{nullptr};
+    QAction* m_flux_publish_action{nullptr};
+    QAction* m_flux_paper_action{nullptr};
+    QAction* m_flux_embed_action{nullptr};
+    QAction* m_flux_sweep_action{nullptr};
     QAction* historyAction = nullptr;
     QAction* quitAction = nullptr;
     QAction* sendCoinsAction = nullptr;
@@ -292,6 +301,15 @@ public Q_SLOTS:
     void gotoOverviewPage();
     /** Switch to pairing page */
     void gotoPairingPage();
+    void gotoFluxDashboardPage();
+    void gotoFluxAnalyticsPage();
+    void gotoFluxPolicyPage();
+    void gotoFluxMempoolPage();
+    void gotoFluxDecodePage();
+    void gotoFluxPublishPage();
+    void gotoFluxPaperWalletPage();
+    void gotoFluxEmbedPage();
+    void gotoFluxSweepPage();
     /** Switch to history (transactions) page */
     void gotoHistoryPage();
     /** Switch to receive coins page */

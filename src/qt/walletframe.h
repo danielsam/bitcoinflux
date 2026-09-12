@@ -9,6 +9,15 @@
 #include <QMap>
 
 class ClientModel;
+class FluxAnalyticsPage;
+class FluxDashboardPage;
+class FluxDecodePage;
+class FluxEmbedPage;
+class FluxMempoolPage;
+class FluxPaperWalletPage;
+class FluxPolicyPage;
+class FluxPublishPage;
+class FluxSweepPage;
 class PairingPage;
 class PlatformStyle;
 class SendCoinsRecipient;
@@ -56,11 +65,20 @@ Q_SIGNALS:
 private:
     QStackedWidget *m_global_stack;
     QStackedWidget *walletStack;
-    ClientModel *clientModel;
+    ClientModel *clientModel{nullptr};
     QLabel* m_label_alerts;
     QMap<WalletModel*, WalletView*> mapWalletViews;
 
     PairingPage *m_page_pairing;
+    FluxDashboardPage *m_page_flux_dashboard{nullptr};
+    FluxAnalyticsPage *m_page_flux_analytics{nullptr};
+    FluxPolicyPage *m_page_flux_policy{nullptr};
+    FluxMempoolPage *m_page_flux_mempool{nullptr};
+    FluxDecodePage *m_page_flux_decode{nullptr};
+    FluxPublishPage *m_page_flux_publish{nullptr};
+    FluxPaperWalletPage *m_page_flux_paper{nullptr};
+    FluxEmbedPage *m_page_flux_embed{nullptr};
+    FluxSweepPage *m_page_flux_sweep{nullptr};
 
     bool bOutOfSync;
 
@@ -77,6 +95,15 @@ public Q_SLOTS:
     void gotoOverviewPage();
     /** Switch to pairing page */
     void gotoPairingPage();
+    void gotoFluxDashboardPage();
+    void gotoFluxAnalyticsPage();
+    void gotoFluxPolicyPage();
+    void gotoFluxMempoolPage();
+    void gotoFluxDecodePage();
+    void gotoFluxPublishPage();
+    void gotoFluxPaperWalletPage();
+    void gotoFluxEmbedPage();
+    void gotoFluxSweepPage();
     /** Switch to history (transactions) page */
     void gotoHistoryPage();
     /** Switch to receive coins page */
